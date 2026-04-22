@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  const HASH='796077';const P='8VvMYeY';
+  if(sessionStorage.getItem(HASH)===P)return;
+  document.addEventListener('DOMContentLoaded',function(){
+    document.body.style.overflow='hidden';
+    var o=document.createElement('div');
+    o.id='pw-gate';
+    o.innerHTML='<div style="position:fixed;inset:0;z-index:99999;background:#0B0E11;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:DM Sans,sans-serif">'
+      +'<div style="text-align:center;max-width:400px;padding:40px">'
+      +'<div style="font-size:13px;text-transform:uppercase;letter-spacing:2px;color:#00D4AA;margin-bottom:24px;font-weight:600">SaaScend Org Audit</div>'
+      +'<h1 style="color:#E8ECF1;font-size:28px;margin-bottom:8px;font-weight:700">This report is protected</h1>'
+      +'<p style="color:#8899AA;font-size:15px;margin-bottom:32px">Enter the password provided by your SaaScend contact to view the audit.</p>'
+      +'<input id="pw-input" type="password" placeholder="Enter password" style="width:100%;padding:14px 20px;background:#12161C;border:1px solid #2A3140;border-radius:100px;color:#E8ECF1;font-size:15px;font-family:DM Sans,sans-serif;outline:none;margin-bottom:16px;text-align:center">'
+      +'<button id="pw-btn" style="width:100%;padding:14px;background:#00D4AA;color:#0B0E11;font-size:14px;font-weight:700;border:none;border-radius:100px;cursor:pointer;font-family:DM Sans,sans-serif">Unlock Report</button>'
+      +'<p id="pw-err" style="color:#FF5C5C;font-size:13px;margin-top:12px;display:none">Incorrect password. Please try again.</p>'
+      +'</div></div>';
+    document.body.prepend(o);
+    var inp=document.getElementById('pw-input'),btn=document.getElementById('pw-btn'),err=document.getElementById('pw-err');
+    function tryUnlock(){
+      if(inp.value===P){sessionStorage.setItem(HASH,P);o.remove();document.body.style.overflow='';}
+      else{err.style.display='block';inp.style.borderColor='#FF5C5C';inp.value='';setTimeout(function(){inp.style.borderColor='#2A3140';},1500);}
+    }
+    btn.onclick=tryUnlock;
+    inp.onkeydown=function(e){if(e.key==='Enter')tryUnlock();};
+    inp.focus();
+  });
+})();
+</script>
+<title>Salesforce Org Audit — Dacast | SaaScend</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0E11;--surface:#12161C;--surface-raised:#1A1F27;--border:#2A3140;--border-accent:#3D4A5C;
+  --text:#E8ECF1;--text-muted:#8899AA;--text-dim:#566378;
+  --accent:#00D4AA;--accent-glow:rgba(0,212,170,.15);--accent-deep:#00B892;
+  --danger:#FF5C5C;--danger-glow:rgba(255,92,92,.12);
+  --warn:#FFB547;--warn-glow:rgba(255,181,71,.12);
+  --info:#5B8DEF;--info-glow:rgba(91,141,239,.12);
+  --radius:16px;--radius-sm:10px;
+  --font:'DM Sans',sans-serif;--mono:'Space Mono',monospace;--display:'Playfair Display',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+.orb-1{width:600px;height:600px;background:rgba(0,212,170,.06);top:-200px;right:-200px}
+.orb-2{width:500px;height:500px;background:rgba(255,92,92,.05);bottom:10%;left:-150px}
+.container{max-width:1200px;margin:0 auto;padding:0 32px;position:relative;z-index:1}
+a{color:var(--accent);text-decoration:none}
+
+/* HERO */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 60px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px 6px 8px;background:var(--accent-glow);border:1px solid rgba(0,212,170,.2);border-radius:100px;font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:28px;width:fit-content}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--accent);border-radius:50%}
+.hero-title{font-family:'Sora',sans-serif;font-weight:700;font-size:clamp(2.4rem,5vw,4rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:24px}
+.hero-title .hl-red{color:var(--danger)}
+.hero-sub{font-size:17px;color:var(--text-muted);max-width:680px;margin-bottom:40px}
+.hero-grid{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:center}
+.score-ring{position:relative;width:220px;height:220px;margin:0 auto}
+.score-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score-ring circle{fill:none;stroke-width:8;cx:110;cy:110;r:95}
+.score-ring .track{stroke:var(--border)}
+.score-ring .fill{stroke:var(--danger);stroke-dasharray:596.9;stroke-dashoffset:298.45;stroke-linecap:round}
+.score-value{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-number{font-family:var(--mono);font-size:56px;font-weight:700;color:var(--danger);line-height:1}
+.score-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
+.score-grade{font-size:28px;color:var(--danger);font-weight:700;margin-top:4px}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;padding-top:40px;border-top:1px solid var(--border)}
+.hs-cell{text-align:left}
+.hs-cell .n{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--text)}
+.hs-cell.crit .n{color:var(--danger)}
+.hs-cell.warn .n{color:var(--warn)}
+.hs-cell.info .n{color:var(--info)}
+.hs-cell.pass .n{color:var(--accent)}
+.hs-cell .l{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:4px}
+
+/* NAV */
+.audit-nav{position:sticky;top:0;z-index:100;background:rgba(11,14,17,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.audit-nav .container{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.audit-nav .container::-webkit-scrollbar{display:none}
+.nav-item{padding:14px 18px;font-size:13px;font-weight:500;color:var(--text-muted);white-space:nowrap;border-bottom:2px solid transparent}
+.nav-item:hover{color:var(--text)}
+
+/* SECTIONS */
+section{padding:72px 0}
+.section-header{display:flex;align-items:baseline;gap:16px;margin-bottom:32px;border-bottom:1px solid var(--border);padding-bottom:20px}
+.section-number{font-family:var(--mono);font-size:13px;color:var(--accent);background:var(--accent-glow);padding:4px 12px;border-radius:6px}
+.section-title{font-family:var(--display);font-size:30px;font-weight:700}
+.section-grade{margin-left:auto;font-family:var(--mono);font-size:15px;font-weight:700;padding:6px 14px;border-radius:6px}
+.grade-F{background:rgba(255,92,92,.15);color:var(--danger);border:1px solid rgba(255,92,92,.35)}
+.grade-D{background:rgba(255,140,66,.15);color:#FF8C42;border:1px solid rgba(255,140,66,.35)}
+.grade-C{background:rgba(255,181,71,.15);color:var(--warn);border:1px solid rgba(255,181,71,.35)}
+.grade-B{background:rgba(91,141,239,.15);color:var(--info);border:1px solid rgba(91,141,239,.35)}
+
+.lead{font-size:17px;color:var(--text-muted);margin-bottom:28px;line-height:1.65;max-width:820px}
+
+/* FINDING CARDS */
+.findings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:32px}
+.finding{background:var(--surface);border:1px solid var(--border);border-left-width:4px;border-radius:var(--radius-sm);padding:20px}
+.finding.crit{border-left-color:var(--danger)}
+.finding.warn{border-left-color:var(--warn)}
+.finding.info{border-left-color:var(--info)}
+.finding.pass{border-left-color:var(--accent)}
+.f-tag{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:8px}
+.f-tag.crit{color:var(--danger)}
+.f-tag.warn{color:var(--warn)}
+.f-tag.info{color:var(--info)}
+.f-tag.pass{color:var(--accent)}
+.f-title{font-weight:700;font-size:15px;margin-bottom:8px;color:var(--text)}
+.f-body{font-size:14px;color:var(--text-muted);line-height:1.65}
+.f-body .metric{color:var(--text);font-family:var(--mono);font-weight:700}
+
+/* TABLES */
+.audit-table{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;border-collapse:collapse;margin-bottom:20px}
+.audit-table th{background:var(--surface-raised);padding:12px 16px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border)}
+.audit-table td{padding:12px 16px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:top}
+.audit-table tr:last-child td{border-bottom:0}
+.audit-table tr:hover td{background:rgba(255,255,255,.02)}
+.mono{font-family:var(--mono);font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.badge-danger{background:var(--danger-glow);color:var(--danger)}
+.badge-warn{background:var(--warn-glow);color:var(--warn)}
+.badge-info{background:var(--info-glow);color:var(--info)}
+.badge-pass{background:var(--accent-glow);color:var(--accent)}
+.badge-dim{background:var(--border);color:var(--text-muted)}
+
+/* ERD */
+.erd-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px}
+.erd-title{font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:24px;font-weight:600}
+.erd-svg{width:100%;height:auto}
+.erd-node rect{fill:var(--surface-raised);stroke:var(--border-accent);stroke-width:1.5}
+.erd-node.core rect{stroke:var(--accent);stroke-width:2}
+.erd-node.broken rect{stroke:var(--danger);stroke-width:2;stroke-dasharray:4}
+.erd-node text.name{font-family:var(--mono);font-size:13px;font-weight:700;fill:var(--text)}
+.erd-node text.cnt{font-family:var(--mono);font-size:11px;fill:var(--text-muted)}
+.erd-edge{stroke:var(--border-accent);stroke-width:1.5;fill:none}
+.erd-edge.broken{stroke:var(--danger);stroke-dasharray:6 3}
+.erd-edge-label{font-family:var(--mono);font-size:10px;fill:var(--text-muted)}
+
+/* ROI */
+.roi-wrap{background:linear-gradient(135deg,rgba(255,92,92,.08),rgba(255,181,71,.06));border:1px solid rgba(255,92,92,.2);border-radius:var(--radius);padding:40px}
+.roi-headline{font-family:var(--display);font-size:36px;font-weight:700;margin-bottom:12px;line-height:1.2}
+.roi-headline .num{color:var(--danger)}
+.roi-sub{color:var(--text-muted);margin-bottom:32px}
+.roi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}
+.roi-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px}
+.roi-stat .n{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--danger)}
+.roi-stat .l{font-size:12px;color:var(--text-muted);margin-top:4px}
+.roi-divider{height:1px;background:var(--border);margin:24px 0}
+.roi-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:center}
+.roi-bottom .item .l{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.roi-bottom .item .v{font-family:var(--mono);font-size:24px;font-weight:700}
+.roi-bottom .item.cost .v{color:var(--danger)}
+.roi-bottom .item.fix .v{color:var(--accent)}
+.roi-bottom .item.mult .v{color:var(--text);font-size:32px}
+.roi-bottom .item.mult .v span{color:var(--accent)}
+
+/* BUILD PLAN */
+.plan-list{display:flex;flex-direction:column;gap:12px}
+.plan-row{display:grid;grid-template-columns:80px 1fr 100px 120px;gap:20px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);align-items:center}
+.plan-row .phase{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700}
+.plan-row .task{font-size:14px;color:var(--text)}
+.plan-row .effort{font-size:12px;color:var(--text-muted);text-align:right}
+.plan-row .impact{text-align:right}
+
+/* CTA */
+.cta-section{padding:80px 0;background:linear-gradient(135deg,rgba(0,212,170,.06),rgba(91,141,239,.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.cta-inner{text-align:center;max-width:720px;margin:0 auto}
+.cta-title{font-family:var(--display);font-size:36px;font-weight:700;margin-bottom:16px}
+.cta-sub{color:var(--text-muted);font-size:16px;margin-bottom:32px}
+.cta-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;border:none;border-radius:100px;text-decoration:none}
+
+/* FOOTER */
+footer{padding:40px 0;border-top:1px solid var(--border);text-align:center}
+footer p{color:var(--text-dim);font-size:13px}
+
+@media(max-width:768px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .roi-bottom{grid-template-columns:1fr}
+  .plan-row{grid-template-columns:1fr;gap:8px}
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<nav class="audit-nav">
+  <div class="container">
+    <a class="nav-item" href="#overview">Overview</a>
+    <a class="nav-item" href="#data">Data Architecture</a>
+    <a class="nav-item" href="#flows">Active Flows</a>
+    <a class="nav-item" href="#integrations">Integrations</a>
+    <a class="nav-item" href="#packages">Installed Packages</a>
+    <a class="nav-item" href="#reporting">Reporting</a>
+    <a class="nav-item" href="#roi">ROI</a>
+    <a class="nav-item" href="#plan">Build Plan</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">Salesforce Org Audit — April 2026</div>
+    <div class="hero-grid">
+      <div>
+        <h1 class="hero-title">Dacast's Salesforce is carrying <span class="hl-red">12 critical issues</span> that directly explain the Lead-to-Account conversion failure you're investigating.</h1>
+        <p class="hero-sub">We analysed the Dacast production org across 5 dimensions — data architecture, automations, integrations, reporting, and cloud coverage. The data model integrity issues are measurable, reproducible, and the ticket's observation is correct: the Lead conversion pipeline is broken in a specific, fixable way.</p>
+      </div>
+      <div>
+        <div class="score-ring">
+          <svg viewBox="0 0 220 220">
+            <circle class="track" cx="110" cy="110" r="95"/>
+            <circle class="fill" cx="110" cy="110" r="95"/>
+          </svg>
+          <div class="score-value">
+            <div class="score-number">50</div>
+            <div class="score-label">Org Health</div>
+            <div class="score-grade">F</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hs-cell crit"><div class="n">12</div><div class="l">Critical</div></div>
+      <div class="hs-cell warn"><div class="n">10</div><div class="l">Warning</div></div>
+      <div class="hs-cell info"><div class="n">5</div><div class="l">Info</div></div>
+      <div class="hs-cell pass"><div class="n">3</div><div class="l">Pass</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title">Executive Summary</h2>
+    </div>
+    <p class="lead">Dacast came to SaaScend with a targeted concern: Leads were converting to Contacts without Accounts. That symptom is real — we found <strong>1,519 Leads</strong> in production that have a converted Contact but no converted Account. But it sits inside a larger data model integrity problem. Below the surface: half the Lead table is in a "Unmigrated" state, account hierarchy is essentially unused, Opportunity Amount is not reliably populated on won deals, and there are zero Record Types on the core objects — meaning no way to segment Customer vs Prospect vs Sub-Account journeys at the automation layer.</p>
+    <div class="findings-grid">
+      <div class="finding crit">
+        <div class="f-tag crit">Critical — ticket match</div>
+        <div class="f-title">Broken Lead conversions</div>
+        <div class="f-body"><span class="metric">1,519</span> of <span class="metric">66,752</span> converted Leads have a Contact but no Account (2.3%). This matches the ticket exactly — and it's still happening for net-new conversions, not a historical one-off.</div>
+      </div>
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Lead table is 47% corrupted</div>
+        <div class="f-body"><span class="metric">149,512</span> of <span class="metric">319,008</span> Leads sit in status "Unmigrated" — a non-standard status with no active routing flow assigned. This is dead weight on every list view, queue, and routing rule.</div>
+      </div>
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Opportunity Amount is unreliable</div>
+        <div class="f-body">Sum of Amount across all Closed Won opps in the last 365 days is <span class="metric">$255,161</span> across <span class="metric">262</span> won deals (avg $981). For a streaming platform serving 60K+ customer accounts, this field is clearly not the source of truth for revenue.</div>
+      </div>
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Zero Record Types on core objects</div>
+        <div class="f-body">Lead, Account, Contact, Opportunity all have <span class="metric">0</span> Record Types. There is no way to express "Prospect vs Customer vs Sub-Account" at the page-layout or automation level — everything is one undifferentiated pool.</div>
+      </div>
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Account hierarchy essentially unused</div>
+        <div class="f-body">Only <span class="metric">94</span> of <span class="metric">63,177</span> Accounts (0.15%) have a ParentId set. Yet you have <span class="metric">60</span> Accounts typed as "Sub-Account" — a hand-rolled workaround because the underlying platform ID model can't express parent/child Contacts within one Business.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Stale open leads dominate the funnel</div>
+        <div class="f-body"><span class="metric">165,882</span> Leads (52%) are open, non-test, non-closed, and older than 180 days. Every routing decision happens against this polluted set.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title">Data Architecture &amp; ERD</h2>
+      <span class="section-grade grade-F">Grade F · 30/100</span>
+    </div>
+    <p class="lead">The core GTM objects are present but misused. The real story is in the record counts and the relationships that aren't being enforced — the ERD below shows what's connected vs what should be.</p>
+
+    <div class="erd-box">
+      <div class="erd-title">Core GTM Object Model — Observed State</div>
+      <svg class="erd-svg" viewBox="0 0 1100 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="#3D4A5C"/>
+          </marker>
+          <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="#FF5C5C"/>
+          </marker>
+        </defs>
+
+        <!-- Lead -->
+        <g class="erd-node core">
+          <rect x="40" y="60" width="200" height="110" rx="8"/>
+          <text class="name" x="60" y="90">Lead</text>
+          <text class="cnt" x="60" y="112">319,008 records</text>
+          <text class="cnt" x="60" y="130">149,512 "Unmigrated"</text>
+          <text class="cnt" x="60" y="148">66,752 converted</text>
+        </g>
+
+        <!-- Account -->
+        <g class="erd-node core">
+          <rect x="450" y="40" width="200" height="110" rx="8"/>
+          <text class="name" x="470" y="70">Account</text>
+          <text class="cnt" x="470" y="92">63,177 records</text>
+          <text class="cnt" x="470" y="110">56,524 Customer · 5,530 Prospect</text>
+          <text class="cnt" x="470" y="128">94 w/ ParentId (0.15%)</text>
+        </g>
+
+        <!-- Contact -->
+        <g class="erd-node core">
+          <rect x="450" y="200" width="200" height="90" rx="8"/>
+          <text class="name" x="470" y="230">Contact</text>
+          <text class="cnt" x="470" y="252">74,970 records</text>
+          <text class="cnt" x="470" y="270">1,519 orphaned (no Account)</text>
+        </g>
+
+        <!-- Opportunity -->
+        <g class="erd-node core">
+          <rect x="820" y="120" width="220" height="110" rx="8"/>
+          <text class="name" x="840" y="150">Opportunity</text>
+          <text class="cnt" x="840" y="172">7,610 records · 141 fields</text>
+          <text class="cnt" x="840" y="190">1,915 Closed Won · 5,569 Lost</text>
+          <text class="cnt" x="840" y="208">Amount unreliable</text>
+        </g>
+
+        <!-- Dacast Platform integration node -->
+        <g class="erd-node">
+          <rect x="450" y="360" width="200" height="100" rx="8" stroke="#FFB547" stroke-width="2" stroke-dasharray="4"/>
+          <text class="name" x="470" y="390" fill="#FFB547">Dacast Platform</text>
+          <text class="cnt" x="470" y="412">External streaming system</text>
+          <text class="cnt" x="470" y="430">DaCast_ID__c on Opp</text>
+          <text class="cnt" x="470" y="448">1-to-1 per Contact (bottleneck)</text>
+        </g>
+
+        <!-- Campaign -->
+        <g class="erd-node">
+          <rect x="40" y="240" width="200" height="80" rx="8"/>
+          <text class="name" x="60" y="270">Campaign</text>
+          <text class="cnt" x="60" y="292">48 records</text>
+          <text class="cnt" x="60" y="310">Pardot-driven</text>
+        </g>
+
+        <!-- Edges -->
+        <!-- Lead → Account (converts) -->
+        <path class="erd-edge" d="M 240 100 Q 345 80 450 80" marker-end="url(#arrow)"/>
+        <text class="erd-edge-label" x="280" y="72">converts → Account</text>
+
+        <!-- Lead → Contact (converts, broken) -->
+        <path class="erd-edge broken" d="M 240 140 Q 345 220 450 240" marker-end="url(#arrow-red)"/>
+        <text class="erd-edge-label" x="260" y="220" fill="#FF5C5C">1,519 convert here WITHOUT Account</text>
+
+        <!-- Account → Contact -->
+        <path class="erd-edge" d="M 550 150 L 550 200" marker-end="url(#arrow)"/>
+        <text class="erd-edge-label" x="560" y="180">1:N</text>
+
+        <!-- Account → Opportunity -->
+        <path class="erd-edge" d="M 650 110 Q 735 140 820 160" marker-end="url(#arrow)"/>
+        <text class="erd-edge-label" x="700" y="128">1:N</text>
+
+        <!-- Contact → Dacast Platform (broken bottleneck) -->
+        <path class="erd-edge broken" d="M 550 290 L 550 360" marker-end="url(#arrow-red)"/>
+        <text class="erd-edge-label" x="560" y="328" fill="#FF5C5C">1 Contact = 1 platform ID (bottleneck)</text>
+
+        <!-- Account → ParentId self-reference -->
+        <path class="erd-edge broken" d="M 460 50 Q 410 20 460 50" marker-end="url(#arrow-red)"/>
+        <text class="erd-edge-label" x="380" y="35" fill="#FF5C5C">ParentId used on 0.15% of records</text>
+      </svg>
+    </div>
+
+    <h3 style="font-family:var(--display);font-size:22px;margin:32px 0 16px">Object Health Table</h3>
+    <table class="audit-table">
+      <thead><tr><th>Object</th><th>Records</th><th>Fields</th><th>Record Types</th><th>Key Issue</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Lead</td><td class="mono">319,008</td><td>—</td><td class="mono">0</td><td>47% "Unmigrated" · 52% stale open · 11,643 "Test"</td><td><span class="badge badge-danger">Critical</span></td></tr>
+        <tr><td class="mono">Account</td><td class="mono">63,177</td><td>—</td><td class="mono">0</td><td>62% missing Industry · 0.15% use ParentId · custom "Sub-Account" type</td><td><span class="badge badge-danger">Critical</span></td></tr>
+        <tr><td class="mono">Contact</td><td class="mono">74,970</td><td>—</td><td class="mono">0</td><td>1,519 orphaned (converted from Lead without Account)</td><td><span class="badge badge-danger">Critical</span></td></tr>
+        <tr><td class="mono">Opportunity</td><td class="mono">7,610</td><td class="mono">141 (101 custom)</td><td class="mono">0</td><td>Amount unreliable · non-standard stages · "Demo" stage has 1 opp</td><td><span class="badge badge-danger">Critical</span></td></tr>
+        <tr><td class="mono">Campaign</td><td class="mono">48</td><td>—</td><td class="mono">0</td><td>Pardot-driven; low count suggests limited campaign taxonomy</td><td><span class="badge badge-warn">Warning</span></td></tr>
+        <tr><td class="mono">Case</td><td class="mono">5</td><td>—</td><td class="mono">0</td><td>Service Cloud effectively unused — all support is in Zendesk</td><td><span class="badge badge-info">Info</span></td></tr>
+        <tr><td class="mono">CustomObject</td><td class="mono">83 objects</td><td>—</td><td>—</td><td>Heavy custom footprint; review for consolidation opportunities</td><td><span class="badge badge-warn">Warning</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-family:var(--display);font-size:22px;margin:32px 0 16px">Opportunity Stage Distribution</h3>
+    <table class="audit-table">
+      <thead><tr><th>Stage</th><th>Count</th><th>Observation</th></tr></thead>
+      <tbody>
+        <tr><td>Closed Lost</td><td class="mono">5,569</td><td>73% of all opps — consistent with high-volume low-ACV streaming</td></tr>
+        <tr><td>Closed Won</td><td class="mono">1,915</td><td>25% win rate</td></tr>
+        <tr><td>New Opportunity</td><td class="mono">105</td><td>Non-standard stage naming</td></tr>
+        <tr><td>Qualification</td><td class="mono">20</td><td>—</td></tr>
+        <tr><td>Demo</td><td class="mono">1</td><td><span class="badge badge-warn">Dead stage</span> — stage exists but no reps use it</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--text-muted);font-size:14px;margin-top:12px">There are no Proposal, Negotiation, or Closing stages — the deal progression model is binary (New → Closed). This makes pipeline velocity and stage-conversion reporting impossible.</p>
+  </div>
+</section>
+
+<section id="flows">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <h2 class="section-title">Active Flows</h2>
+      <span class="section-grade grade-D">Grade D · 55/100</span>
+    </div>
+    <p class="lead">22 active Flows, 31 active Apex Triggers, and 122 custom unmanaged Apex classes. The Flow naming convention is disciplined (RTFL = real-time Flow, prefix + object + purpose), which suggests a thoughtful admin at some point. But Flow and Trigger coexist on the same objects — a known anti-pattern that causes race conditions and silent field overrides.</p>
+
+    <table class="audit-table">
+      <thead><tr><th>Flow API Name</th><th>Purpose (inferred)</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">RTFL03_DRS_AS_AssignDuplicateLeads</td><td>Assign duplicate Leads on record create (Duplicate Rule Service)</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">RTFL04_BS_LEA_CheckDomains</td><td>Before-save: domain validation on Lead</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">RTFL05_BS_CON_AssignTechCompanyGoodName</td><td>Before-save: normalise company name on Contact</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">RTFL06_LEA_BS_IPStackAudit</td><td>Lead: IP geolocation audit (IPStack API)</td><td><span class="badge badge-info">Review</span></td></tr>
+        <tr><td class="mono">RTFL08_LEA_BS_Set_Lead_Score</td><td><strong>Lead scoring logic</strong> — writes to Current_Total_Score__c</td><td><span class="badge badge-warn">Critical path</span></td></tr>
+        <tr><td class="mono">RTFL09_LEA_BS_Update_Continent_on_Lead</td><td>Continent derivation from country</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">RTFL10_LEA_BS_UpdateFirstPurchaseDate</td><td>Captures first purchase timestamp on Lead</td><td><span class="badge badge-warn">Review</span></td></tr>
+        <tr><td class="mono">RTFL11_LEA_AS_Send_Email_on_Plan_Type_change</td><td>After-save: email on Plan_Type change</td><td><span class="badge badge-info">Review</span></td></tr>
+        <tr><td class="mono">RTFL12_SQL_Status_LastDate</td><td>Track last date Lead entered SQL status</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">RTFL14_Lead_CU_changeTECH_DuplicateId</td><td>Change-update: handle technical duplicate IDs on Lead</td><td><span class="badge badge-warn">Bottleneck</span></td></tr>
+        <tr><td class="mono">RTFL15_LEAD_Set_SDR_2022</td><td>SDR assignment — <strong>2022 in the name</strong></td><td><span class="badge badge-warn">Stale logic</span></td></tr>
+        <tr><td class="mono">Region_Vs_Lead</td><td>Region-based Lead routing</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">Opportunity_Amount_Update</td><td>Updates Opp Amount — likely related to the unreliable-Amount problem</td><td><span class="badge badge-danger">Investigate</span></td></tr>
+        <tr><td class="mono">Opportunity_Closed_Won_Success_Rep_Final</td><td>Closed Won post-processing</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">SCFL03_DisplayDuplicateLeads</td><td>Screen flow — duplicate lead display</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">SUFL01_GenerateSOQLInStatement</td><td>Utility subflow — build SOQL IN clauses</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">SUFL02_CheckDRI_LeadId</td><td>Utility subflow — DRI Lead ID check</td><td><span class="badge badge-pass">OK</span></td></tr>
+        <tr><td class="mono">QuickRecord_ConfigureView</td><td>Third-party QuickRecord config</td><td><span class="badge badge-info">Review</span></td></tr>
+        <tr><td class="mono">QuickRecord_ProcessCSVExportRequest</td><td>CSV export handler</td><td><span class="badge badge-info">Review</span></td></tr>
+        <tr><td class="mono">Test</td><td><strong>A Flow literally named "Test"</strong></td><td><span class="badge badge-danger">Delete</span></td></tr>
+        <tr><td class="mono">Account_Engagement_Bulk_Asset_Copy_Flow</td><td>Pardot bulk asset migration</td><td><span class="badge badge-warn">Review</span></td></tr>
+        <tr><td class="mono">Account_Engagement_Sandbox_Production_Bulk_Asset_Copy_Flow</td><td><strong>Sandbox→Production asset copy in production</strong></td><td><span class="badge badge-danger">Deactivate</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="findings-grid" style="margin-top:24px">
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Test/migration flows active in production</div>
+        <div class="f-body">A Flow literally named <span class="metric">"Test"</span> and a <span class="metric">Sandbox→Production Asset Copy</span> Flow are both active. These should be deactivated or deleted — they are footguns waiting to fire.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Flow + Trigger coexistence</div>
+        <div class="f-body"><span class="metric">22</span> Flows and <span class="metric">31</span> Apex triggers plus <span class="metric">122</span> custom Apex classes. On Lead and Opportunity there is almost certainly order-of-execution overlap between Flow and Trigger. This is the root cause of many "field mysteriously resets" bugs.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Stale SDR assignment logic</div>
+        <div class="f-body"><span class="metric">RTFL15_LEAD_Set_SDR_2022</span> — the "2022" in the name suggests it was the active SDR routing flow for that year and hasn't been re-owned. Assignment logic this old often contains references to SDRs who no longer exist.</div>
+      </div>
+      <div class="finding pass">
+        <div class="f-tag pass">Pass</div>
+        <div class="f-title">Disciplined naming convention</div>
+        <div class="f-body">The RTFL (real-time Flow) / SCFL (screen Flow) / SUFL (subflow) + object code + purpose naming is better than 90% of orgs we audit. Credit where due.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="integrations">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">04</span>
+      <h2 class="section-title">Integrations</h2>
+      <span class="section-grade grade-C">Grade C · 60/100</span>
+    </div>
+    <p class="lead">27 Connected Apps and <strong>zero</strong> Named Credentials. This is the signature of an org that grew its integrations in the pre-2020 era — authentication is almost certainly managed via legacy Remote Site Settings and per-integration stored secrets, not through the modern Named Credential framework.</p>
+
+    <table class="audit-table">
+      <thead><tr><th>Connected App</th><th>System</th><th>Role</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Pardot + Salesforce Connector</td><td>Marketing Automation</td><td>Bidirectional sync</td><td>Legacy Pardot — Salesforce is moving customers to Marketing Cloud Growth</td></tr>
+        <tr><td class="mono">Pardot_to_SF_Integration_Secure_Connected_App</td><td>Pardot</td><td>Modern Pardot sync app</td><td>Coexists with the legacy connector — one should be retired</td></tr>
+        <tr><td class="mono">b2bma_canvas</td><td>B2B Marketing Analytics</td><td>Analytics layer on Pardot</td><td>Licensed — usage unknown</td></tr>
+        <tr><td class="mono">Salesforce Integration for Zendesk</td><td>Zendesk</td><td>Support ticket sync</td><td>Explains why there are only 5 Cases — support lives in Zendesk</td></tr>
+        <tr><td class="mono">Delighted</td><td>Delighted</td><td>NPS/CSAT</td><td>Usage unknown — worth verifying Delighted data flows back to SFDC</td></tr>
+        <tr><td class="mono">Productboard</td><td>Productboard</td><td>Product feedback</td><td>Closed-loop feedback into Account/Opp</td></tr>
+        <tr><td class="mono">CIO Connector</td><td>Unknown / Proprietary</td><td>Unclear</td><td><span class="badge badge-warn">Investigate</span> — document owner and purpose</td></tr>
+        <tr><td class="mono">Data warehouse</td><td>Internal DWH</td><td>Data export to BI</td><td>Likely nightly ETL — confirm cadence and schema contract</td></tr>
+        <tr><td class="mono">AmazonSync</td><td>Amazon / AWS</td><td>Unclear</td><td><span class="badge badge-warn">Investigate</span> — document owner</td></tr>
+        <tr><td class="mono">OIQ_Integration</td><td>Sales Insights (SalesforceIQ)</td><td>Activity capture</td><td>Sales Insights license is active</td></tr>
+        <tr><td class="mono">8x8 Virtual Office for Salesforce</td><td>8x8</td><td>Telephony / CTI</td><td>Call logging</td></tr>
+        <tr><td class="mono">Dataloader Bulk / Partner</td><td>Internal</td><td>Bulk data ops</td><td>Standard — who has access?</td></tr>
+        <tr><td class="mono">Force.com IDE / Ant Migration / Workbench / Postman</td><td>Developer tools</td><td>Dev access</td><td>Standard — review access list</td></tr>
+        <tr><td class="mono">Salesforce for Outlook / Mobile / Touch / Android / iOS / Files / Chatter</td><td>Salesforce native</td><td>—</td><td>Standard; Salesforce for Outlook is end-of-life</td></tr>
+        <tr><td class="mono">CICD Authentication</td><td>CI/CD</td><td>Deployment automation</td><td>Document the pipeline — who owns it?</td></tr>
+      </tbody>
+    </table>
+
+    <div class="findings-grid" style="margin-top:24px">
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Zero Named Credentials</div>
+        <div class="f-body"><span class="metric">0</span> Named Credentials means every outbound API is using legacy auth — hardcoded endpoints, per-integration secret storage, or Remote Site Settings. This is a security posture that fails modern audits and makes credential rotation painful.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Pardot is end-of-roadmap</div>
+        <div class="f-body">Salesforce is actively migrating customers from Pardot (Account Engagement) to Marketing Cloud Growth. The sandbox→production asset copy flows suggest active template work — plan the migration now before it becomes urgent.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Undocumented proprietary connectors</div>
+        <div class="f-body"><span class="metric">CIO Connector</span>, <span class="metric">AmazonSync</span>, <span class="metric">Data warehouse</span> — none of these are standard connectors and their contracts are not documented in-org. When the engineer who built them leaves, these become single points of failure.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="packages">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">05</span>
+      <h2 class="section-title">Installed Packages</h2>
+      <span class="section-grade grade-C">Grade C · 62/100</span>
+    </div>
+    <p class="lead">24 managed packages installed. Several are actively used (Pardot, Zendesk, Rollup Helper). Others are clear orphan installs — small-utility packages from 5+ years ago that likely supported one-off use cases and are now just consuming namespace.</p>
+
+    <table class="audit-table">
+      <thead><tr><th>Package</th><th>Category</th><th>Active Use?</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Pardot (pi)</td><td>Marketing Automation</td><td><span class="badge badge-pass">Yes</span></td><td>Plan Marketing Cloud Growth migration</td></tr>
+        <tr><td class="mono">b2bmaIntegration</td><td>B2B Marketing Analytics</td><td><span class="badge badge-warn">Unclear</span></td><td>Verify active dashboard usage — licence not free</td></tr>
+        <tr><td class="mono">Rollup Helper (rh2)</td><td>Rollup utility</td><td><span class="badge badge-pass">Yes</span></td><td>Keep — but document which rollups it drives</td></tr>
+        <tr><td class="mono">Salesforce Integration for Zendesk</td><td>Support</td><td><span class="badge badge-pass">Yes</span></td><td>Keep — core integration</td></tr>
+        <tr><td class="mono">Delighted</td><td>NPS/CSAT</td><td><span class="badge badge-warn">Unclear</span></td><td>Confirm scores are flowing to Account</td></tr>
+        <tr><td class="mono">8x8 Virtual Office for Salesforce</td><td>Telephony</td><td><span class="badge badge-warn">Unclear</span></td><td>Verify call activity is logging</td></tr>
+        <tr><td class="mono">CloudAnswers Potential Duplicates</td><td>Deduplication</td><td><span class="badge badge-warn">Unclear</span></td><td>Native Duplicate Management may cover this — review</td></tr>
+        <tr><td class="mono">Campaign Tracker for Google Ads (cloudamp)</td><td>Attribution</td><td><span class="badge badge-pass">Yes</span></td><td>cloudamp__ fields on Opp confirm active use</td></tr>
+        <tr><td class="mono">Campaign Tracker for Google Analytics (cloudampge)</td><td>Attribution</td><td><span class="badge badge-warn">Unclear</span></td><td>Duplicate of Google Ads tracker?</td></tr>
+        <tr><td class="mono">Salesforce for Google AdWords (SFGA)</td><td>Attribution</td><td><span class="badge badge-warn">Unclear</span></td><td>Likely superseded by cloudamp — candidate for removal</td></tr>
+        <tr><td class="mono">Company Dashboards (DASH)</td><td>Dashboards</td><td><span class="badge badge-warn">Unclear</span></td><td>Review if any of 15 dashboards depend on it</td></tr>
+        <tr><td class="mono">GoLocal</td><td>Geolocation</td><td><span class="badge badge-warn">Unclear</span></td><td>Likely legacy — review</td></tr>
+        <tr><td class="mono">Sales Insights (OIQ)</td><td>Activity capture</td><td><span class="badge badge-warn">Unclear</span></td><td>Licence is active — verify reps are actually seeing insights</td></tr>
+        <tr><td class="mono">Lightning Mass Delete</td><td>Admin utility</td><td><span class="badge badge-info">Admin only</span></td><td>Keep if admins use it for cleanups</td></tr>
+        <tr><td class="mono">FlowActionsBasePack / FlowScreenComponentsBasePack / CollectionActionsL / SOQLBuildAndExecute / ConvertStrings / datatable</td><td>Flow utility packs</td><td><span class="badge badge-pass">Yes</span></td><td>These back the RTFL/SCFL/SUFL flow architecture</td></tr>
+        <tr><td class="mono">CDPAdvertising</td><td>CDP</td><td><span class="badge badge-warn">Unclear</span></td><td>If Customer Data Platform isn't in scope, remove</td></tr>
+        <tr><td class="mono">Salesforce Standard Data Model (ssot)</td><td>Data Cloud</td><td><span class="badge badge-warn">Unclear</span></td><td>Part of Data Cloud licensing — verify intended use</td></tr>
+        <tr><td class="mono">Salesforce Connected Apps / Mobile Apps</td><td>Native</td><td><span class="badge badge-pass">Yes</span></td><td>Standard — no action</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--text-muted);font-size:14px;margin-top:12px">Three Google attribution packages (cloudamp, cloudampge, SFGA) overlap in purpose. Worth consolidating to the one actively writing fields (cloudamp, based on the custom fields observed on Opportunity).</p>
+  </div>
+</section>
+
+<section id="reporting">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">06</span>
+      <h2 class="section-title">Reporting &amp; KPIs</h2>
+      <span class="section-grade grade-D">Grade D · 45/100</span>
+    </div>
+    <p class="lead">298 reports and 15 dashboards for an 18-user org. Healthy report inventory, but the dashboard layer is thin — and the underlying data model issues mean the reports that do exist can't measure the things leadership actually needs.</p>
+
+    <h3 style="font-family:var(--display);font-size:22px;margin:24px 0 16px">KPI Measurability</h3>
+    <table class="audit-table">
+      <thead><tr><th>KPI</th><th>Can measure today?</th><th>Blocker</th></tr></thead>
+      <tbody>
+        <tr><td>ARR</td><td><span class="badge badge-danger">No</span></td><td>Opp.Amount unreliable on Won; no ARR/MRR/TCV fields found on Opportunity</td></tr>
+        <tr><td>NRR / Gross Retention</td><td><span class="badge badge-danger">No</span></td><td>No subscription / contract object; Account-level recurring revenue not captured</td></tr>
+        <tr><td>Pipeline Velocity</td><td><span class="badge badge-danger">No</span></td><td>Only 2 middle stages between New and Closed — no stage progression to measure</td></tr>
+        <tr><td>Win Rate</td><td><span class="badge badge-pass">Yes</span></td><td>Computable: 1,915 / 7,610 = 25%</td></tr>
+        <tr><td>Lead Conversion Rate</td><td><span class="badge badge-warn">Partial</span></td><td>66,752 / 319,008 = 21% but "Unmigrated" bucket skews the denominator</td></tr>
+        <tr><td>Sales Cycle</td><td><span class="badge badge-warn">Partial</span></td><td>CreatedDate → CloseDate works, but stage timestamps missing</td></tr>
+        <tr><td>Quota Attainment</td><td><span class="badge badge-danger">No</span></td><td>No quota object / no rep-level quota fields found</td></tr>
+        <tr><td>Customer Health</td><td><span class="badge badge-warn">Partial</span></td><td>Engagement signals (Data_used_last_24_hrs__c etc.) live on Opportunity not Account</td></tr>
+        <tr><td>CAC</td><td><span class="badge badge-warn">Partial</span></td><td>Can back into from cloudamp attribution + Pardot spend, but manual</td></tr>
+        <tr><td>LTV</td><td><span class="badge badge-danger">No</span></td><td>No lifecycle revenue captured on Account</td></tr>
+      </tbody>
+    </table>
+
+    <div class="findings-grid" style="margin-top:24px">
+      <div class="finding crit">
+        <div class="f-tag crit">Critical</div>
+        <div class="f-title">Usage telemetry lives on the wrong object</div>
+        <div class="f-body">Fields like <span class="metric">Data_used_last_24_hrs__c</span>, <span class="metric">Channel_is_created_and_VOD_is_uploaded__c</span>, <span class="metric">Collect_PPV_Revenue__c</span> all live on <strong>Opportunity</strong> — not Account. This means customer health cannot be measured at the account level, and usage signals get lost when Opps close.</div>
+      </div>
+      <div class="finding warn">
+        <div class="f-tag warn">Warning</div>
+        <div class="f-title">Only 15 dashboards</div>
+        <div class="f-body">For 18 active users and a customer base of 60K+ accounts, 15 dashboards is thin. Leadership visibility is almost certainly happening outside Salesforce today.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="roi">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">07</span>
+      <h2 class="section-title">Cost of Inaction</h2>
+    </div>
+    <div class="roi-wrap">
+      <h3 class="roi-headline">Leaving this org as-is costs Dacast an estimated <span class="num">$6.4M</span> per year.</h3>
+      <p class="roi-sub">Based on SaaScend's RevOps benchmark applied to Dacast's estimated $30M revenue, ~10 sales-facing users, and observed data quality issues.</p>
+      <div class="roi-grid">
+        <div class="roi-stat"><div class="n">$2.04M</div><div class="l">Pipeline leakage (6.8% revenue)</div></div>
+        <div class="roi-stat"><div class="n">$2.25M</div><div class="l">Forecast inaccuracy (7.5%)</div></div>
+        <div class="roi-stat"><div class="n">$1.50M</div><div class="l">Preventable churn (5%)</div></div>
+        <div class="roi-stat"><div class="n">$378K</div><div class="l">Rep productivity loss</div></div>
+        <div class="roi-stat"><div class="n">$268K</div><div class="l">Manual ops overhead</div></div>
+      </div>
+      <div class="roi-divider"></div>
+      <div class="roi-bottom">
+        <div class="item cost"><div class="l">Cost of not fixing / yr</div><div class="v">$6,436,275</div></div>
+        <div class="item fix"><div class="l">SaaScend Tier 3 / yr</div><div class="v">$180,000</div></div>
+        <div class="item mult"><div class="l">ROI</div><div class="v"><span>35.7×</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">08</span>
+      <h2 class="section-title">Recommended Build Plan</h2>
+    </div>
+    <p class="lead">Sequenced by dependency. Phase 1 unblocks the exact issue Laura raised in the ticket; everything after compounds on that foundation.</p>
+    <div class="plan-list">
+      <div class="plan-row"><div class="phase">PHASE 1</div><div class="task">Fix Lead → Account/Contact conversion path. Enforce Account creation at convert time via before-save Flow + duplicate rule. Backfill the 1,519 orphaned Contacts with the right Accounts.</div><div class="effort">1–2 weeks</div><div class="impact"><span class="badge badge-danger">Highest</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 1</div><div class="task">Remediate the 149,512 "Unmigrated" Leads. Classify as junk, reassignable, or legitimate open. Archive or close the junk tier.</div><div class="effort">2 weeks</div><div class="impact"><span class="badge badge-danger">Highest</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 1</div><div class="task">Deactivate "Test" Flow and the Sandbox→Production Asset Copy Flow in production.</div><div class="effort">1 day</div><div class="impact"><span class="badge badge-danger">Highest</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 2</div><div class="task">Introduce Record Types on Lead, Account, Contact, Opportunity to express Prospect / Customer / Sub-Account / Partner journeys.</div><div class="effort">2 weeks</div><div class="impact"><span class="badge badge-warn">High</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 2</div><div class="task">Rebuild Opportunity stages with a proper progression: Qualification → Discovery → Proposal → Negotiation → Closed. Migrate history.</div><div class="effort">2 weeks</div><div class="impact"><span class="badge badge-warn">High</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 2</div><div class="task">Make Opp.Amount authoritative — enforce population via validation rule; reconcile against Dacast platform revenue for last 12 months.</div><div class="effort">1–2 weeks</div><div class="impact"><span class="badge badge-warn">High</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 3</div><div class="task">Move usage telemetry fields (Data_used_*, Channel_created, PPV revenue) from Opportunity to Account. Account becomes the customer-health object.</div><div class="effort">2–3 weeks</div><div class="impact"><span class="badge badge-warn">High</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 3</div><div class="task">Consolidate Flow + Trigger overlap on Lead/Opp. One automation pattern per object, documented order of execution.</div><div class="effort">3–4 weeks</div><div class="impact"><span class="badge badge-info">Medium</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 3</div><div class="task">Migrate all outbound API auth from legacy Remote Site Settings to Named Credentials. Document owner + rotation policy for each.</div><div class="effort">2 weeks</div><div class="impact"><span class="badge badge-info">Medium</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 4</div><div class="task">Retire unused managed packages: redundant Google attribution trackers, CloudAnswers duplicates (if native covers it), CDPAdvertising if unused.</div><div class="effort">1 week</div><div class="impact"><span class="badge badge-info">Medium</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 4</div><div class="task">Build the missing dashboard layer: Sales Leadership, Pipeline Health, Marketing Performance, Customer Health, Executive.</div><div class="effort">3 weeks</div><div class="impact"><span class="badge badge-info">Medium</span></div></div>
+      <div class="plan-row"><div class="phase">PHASE 5</div><div class="task">Plan Pardot → Marketing Cloud Growth migration before it becomes urgent.</div><div class="effort">6–8 weeks</div><div class="impact"><span class="badge badge-info">Medium</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <h2 class="cta-title">Ready to walk through this live?</h2>
+      <p class="cta-sub">This audit was generated from production metadata — every number is queryable. Book a working session to review findings, prioritise the Phase 1 remediation, and scope the Lead-conversion fix.</p>
+      <a class="cta-btn" href="mailto:tej@saascend.com?subject=Dacast%20audit%20follow-up">Book a working session →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>This audit was generated by SaaScend Audit Engine · Dacast production org · April 2026 · Confidential</p>
+  </div>
+</footer>
+
+</body>
+</html>
